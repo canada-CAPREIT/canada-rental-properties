@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#132b4d">
+  <meta name="description" content="Explore rental apartments and townhomes in Toronto with Canadian Apartment Properties REIT.">
+  <title>Find your next home | CAPREIT</title>
+  <link rel="icon" href="assets/capreit-mark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div class="topline"><span>Canadian Apartment Properties REIT</span><a href="https://www.capreit.ca/" target="_blank" rel="noopener">Official CAPREIT website ↗</a></div>
+  <header class="site-header">
+    <a class="brand" href="#home" aria-label="CAPREIT home">
+      <img src="assets/capreit-mark.svg" alt="" class="brand-mark">
+      <span><strong>CANADIAN APARTMENT</strong><small>PROPERTIES • REIT</small></span>
+    </a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false">☰</button>
+    <nav id="mainNav">
+      <a href="#rentals">Find a home</a>
+      <a href="#collections">Rental collections</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+      <a class="nav-apply" href="#rentals">Explore rentals</a>
+    </nav>
+  </header>
+
+  <main id="app">
+    <section class="hero" id="home">
+      <div class="hero-copy">
+        <p class="eyebrow light">A place to call your own</p>
+        <h1>Find your next home.</h1>
+        <p class="hero-sub">Flexible rental options for everyone.</p>
+        <a class="button button-coral" href="#rentals">Explore apartments <span>→</span></a>
+      </div>
+      <div class="hero-image" role="img" aria-label="Modern Toronto apartment building at dusk"></div>
+      <div class="hero-stamp"><span>LIVE WELL</span><b>•</b><span>FEEL AT HOME</span></div>
+    </section>
+
+    <section class="intro section-wrap" id="about">
+      <div class="intro-label"><span class="dot coral"></span> About CAPREIT</div>
+      <div class="intro-content">
+        <h2>The Best Place to Live, Work and Invest.</h2>
+        <p class="lead">CAPREIT is Canada’s largest publicly traded provider of quality rental housing. As at September 30, 2026, CAPREIT owns approximately 45,400 apartment suites and townhomes that are well-located across Canada and to a lesser extent, the Netherlands, with a total fair value of $14.2 billion.</p>
+        <p>We’re all about building happy, supportive, thriving communities that are friendly and welcoming. At the heart of our apartments and townhome communities are our residents. So that’s where our care starts. Visit one of our rental properties and find out for yourself why our units are so sought after. You may just make one your home.</p>
+      </div>
+    </section>
+
+    <section class="section-wrap property-section" id="rentals">
+      <div class="section-heading">
+        <div><p class="eyebrow">Toronto, Ontario</p><h2>Top 3 Units</h2><p class="muted">Explore a selection of Toronto apartment communities.</p></div>
+        <div class="slider-controls"><button class="circle-control" data-scroll="propertiesTrack" data-dir="-1" aria-label="Previous properties">←</button><button class="circle-control" data-scroll="propertiesTrack" data-dir="1" aria-label="Next properties">→</button></div>
+      </div>
+      <div class="property-track" id="propertiesTrack"></div>
+      <p class="fineprint">Rental prices, availability, incentives and features can change. Confirm current details with the property’s rental office before applying.</p>
+    </section>
+
+    <section class="collections-section" id="collections">
+      <div class="section-wrap">
+        <div class="collection-intro">
+          <p class="eyebrow light">Find the right fit</p>
+          <h2>Our collection of best apartment rentals</h2>
+          <p>Our residents enjoy amenities like on-site laundry facilities, elevators, private balconies, and garage parking, in vibrant neighbourhoods. Our luxury rentals often feature high-end amenities such as fitness centers, swimming pools, modern kitchens, in-suite laundry and more.</p>
+        </div>
+        <div class="collection-layout">
+          <div class="collection-board">
+            <p class="board-label">Explore rentals by lifestyle</p>
+            <div id="collectionLinks" class="collection-links"></div>
+          </div>
+          <div class="collection-photo" aria-label="Bright modern apartment living space" role="img"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-wrap neighbourhoods">
+      <div class="section-heading"><div><p class="eyebrow">Explore the city</p><h2>Toronto neighbourhood living</h2></div><a class="text-link" href="https://www.capreit.ca/apartments-for-rent/toronto-on/" target="_blank" rel="noopener">Browse Toronto rentals ↗</a></div>
+      <div class="neighbourhood-grid">
+        <a href="https://www.capreit.ca/apartments-for-rent/toronto-on/" target="_blank" rel="noopener" class="neighbour-card n1"><span>Downtown Toronto</span></a>
+        <a href="https://www.capreit.ca/apartments-for-rent/scarborough-on/" target="_blank" rel="noopener" class="neighbour-card n2"><span>Scarborough</span></a>
+        <a href="https://www.capreit.ca/apartments-for-rent/toronto-on/" target="_blank" rel="noopener" class="neighbour-card n3"><span>Midtown Toronto</span></a>
+      </div>
+    </section>
+
+    <section class="care-band">
+      <div class="section-wrap care-inner"><div><p class="eyebrow light">More than an apartment</p><h2>Room to live.<br>Space to thrive.</h2></div><p>Thoughtful communities, convenient amenities and places designed to help you feel at home.</p><a class="button button-outline" href="https://www.capreit.ca/" target="_blank" rel="noopener">Discover CAPREIT <span>↗</span></a></div>
+    </section>
+
+    <section class="section-wrap contact-section" id="contact">
+      <div><p class="eyebrow">Stay connected</p><h2>Let’s find a place<br>to call home.</h2><p class="muted">For property-specific questions, contact the rental office listed on the property page.</p></div>
+      <div class="contact-card"><span class="contact-icon">✉</span><p class="eyebrow">Website contact</p><a href="mailto:canadacapreit.propertyinvest@gmail.com">canadacapreit.propertyinvest@gmail.com</a><p class="fineprint">This contact address was supplied for this website project. Verify it is an authorized CAPREIT contact before publishing.</p></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-top">
+      <a class="brand brand-footer" href="#home"><img src="assets/capreit-mark.svg" alt=""><span><strong>CANADIAN APARTMENT</strong><small>PROPERTIES • REIT</small></span></a>
+      <div class="socials" aria-label="Social media">
+        <a href="https://www.facebook.com/caprent/" target="_blank" rel="noopener" aria-label="Facebook">f</a>
+        <a href="https://www.instagram.com/caprent/" target="_blank" rel="noopener" aria-label="Instagram">◎</a>
+        <a href="https://www.tiktok.com/@caprent" target="_blank" rel="noopener" aria-label="TikTok">♪</a>
+        <a href="https://x.com/caprent" target="_blank" rel="noopener" aria-label="X">𝕏</a>
+      </div>
+    </div>
+    <div class="footer-bottom"><span>© 2026 Canadian Apartment Properties REIT. All rights reserved.</span><div><a href="https://www.capreit.ca/privacy-policy/" target="_blank" rel="noopener">Privacy</a><a href="https://www.capreit.ca/terms-of-use/" target="_blank" rel="noopener">Terms</a><a href="#admin" id="adminLink">Administrator</a></div></div>
+  </footer>
+
+  <div id="view" class="view-layer" hidden></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="assets/config.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
