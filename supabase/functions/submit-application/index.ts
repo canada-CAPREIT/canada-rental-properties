@@ -1,59 +1,231 @@
-Canadian Apartment Properties REITOfficial CAPREIT website ↗
- CANADIAN APARTMENTPROPERTIES • REIT ☰
-Find a home Rental collections About Contact Explore rentals
-A place to call your own
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-Find your next home.
-Flexible rental options for everyone.
+const corsHeaders = {
+  "Access-Control-Allow-Origin":
+    Deno.env.get("SITE_ORIGIN") ?? "https://canada-capreit.github.io",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
 
-Explore apartments →
-LIVE WELL•FEEL AT HOME
-About CAPREIT
-The Best Place to Live, Work and Invest.
-CAPREIT is Canada’s largest publicly traded provider of quality rental housing. As at September 30, 2026, CAPREIT owns approximately 45,400 apartment suites and townhomes that are well-located across Canada and to a lesser extent, the Netherlands, with a total fair value of $14.2 billion.
+const allowedTypes = new Set([
+  "application/pdf",
+  "image/jpeg",
+  "image/png",
+]);
 
-We’re all about building happy, supportive, thriving communities that are friendly and welcoming. At the heart of our apartments and townhome communities are our residents. So that’s where our care starts. Visit one of our rental properties and find out for yourself why our units are so sought after. You may just make one your home.
+const maxFileBytes = 8 * 1024 * 1024;
+const maxFiles = 4;
 
-Toronto, Ontario
+const text = (v: FormDataEntryValue | null, max = 500) =>
+  typeof v === "string" ? v.trim().slice(0, max) : "";
 
-Top 3 Units
-Explore a selection of Toronto apartment communities.
+function json(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      ...corsHeaders,
+      "Content-Type": "application/json",
+    },
+  });
+}
 
-←→
-Rental prices, availability, incentives and features can change. Confirm current details with the property’s rental office before applying.
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") {
+    return new Response("ok", { headers: corsHeaders });
+  }
 
-Find the right fit
+  if (req.method !== "POST") {
+    return json({ error: "Method not allowed" }, 405);
+  }
 
-Our collection of best apartment rentals
-Our residents enjoy amenities like on-site laundry facilities, elevators, private balconies, and garage parking, in vibrant neighbourhoods. Our luxury rentals often feature high-end amenities such as fitness centers, swimming pools, modern kitchens, in-suite laundry and more.
+  try {
+    const form = await req.formData();
 
-Explore rentals by lifestyle
+    if (text(form.get("website_url"))) {
+      return json({ error: "Invalid submission" }, 400);
+    }
 
-Explore the city
+    const full_name = text(form.get("full_name"), 150);
+    const email = text(form.get("email"), 254).toLowerCase();
+    const phone = text(form.get("phone"), 40);
+    const current_address = text(form.get("current_address"), 500);
+    const property_id = text(form.get("property_id"), 80);
+    const property_name = text(form.get("property_name"), 180);
+    const property_address = text(form.get("property_address"), 300);
 
-Toronto neighbourhood living
-Browse Toronto rentals ↗
-Downtown Toronto Scarborough Midtown Toronto
-More than an apartment
+    const occupants = Number(text(form.get("occupants"), 3));
+    const monthly_budget = Number(text(form.get("monthly_budget"), 20));
 
-Room to live.
-Space to thrive.
-Thoughtful communities, convenient amenities and places designed to help you feel at home.
+    const incomeRaw = text(form.get("monthly_income"), 20);
+    const monthly_income = incomeRaw ? Number(incomeRaw) : null;
 
-Discover CAPREIT ↗
-Stay connected
+    if (
+      !full_name ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+      !phone ||
+      !current_address ||
+      !property_id ||
+      !property_name ||
+      !property_address ||
+      !Number.isInteger(occupants) ||
+      occupants < 1 ||
+      occupants > 20 ||
+      !Number.isFinite(monthly_budget) ||
+      monthly_budget < 0 ||
+      (monthly_income !== null &&
+        (!Number.isFinite(monthly_income) || monthly_income < 0)) ||
+      text(form.get("privacy_consent")) !== "true" ||
+      text(form.get("declaration")) !== "true"
+    ) {
+      return json({
+        error: "Please check required fields and consent.",
+      }, 400);
+    }
 
-Let’s find a place
-to call home.
-For property-specific questions, contact the rental office listed on the property page.
+    const files = form
+      .getAll("documents")
+      .filter((x): x is File => x instanceof File && x.size > 0);
 
-✉
-Website contact
+    if (
+      files.length > maxFiles ||
+      files.some(
+        (f) => f.size > maxFileBytes || !allowedTypes.has(f.type),
+      )
+    ) {
+      return json({
+        error: "Only up to 4 PDF, JPG or PNG files of 8 MB each are accepted.",
+      }, 400);
+    }
 
-canadacapreit.propertyinvest@gmail.com
-This contact address was supplied for this website project. Verify it is an authorized CAPREIT contact before publishing.
+    const supabaseUrl = Deno.env.get("SUPABASE_URL");
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 
-CANADIAN APARTMENTPROPERTIES • REIT
-f ◎ ♪ 𝕏
-© 2026 Canadian Apartment Properties REIT. All rights reserved.
-PrivacyTermsAdministrator
+    if (!supabaseUrl || !serviceKey) {
+      throw new Error("Server configuration is incomplete.");
+    }
+
+    const supabase = createClient(supabaseUrl, serviceKey, {
+      auth: { persistSession: false },
+    });
+
+    const reference_number =
+      `CAP-${new Date().getUTCFullYear()}-${crypto.randomUUID()
+        .slice(0, 8)
+        .toUpperCase()}`;
+
+    const insertPayload = {
+      reference_number,
+      full_name,
+      email,
+      phone,
+      current_address,
+      property_id,
+      property_name,
+      property_address,
+      unit_type: text(form.get("unit_type"), 80) || null,
+      bedrooms: text(form.get("bedrooms"), 20) || null,
+      move_in_date: text(form.get("move_in_date"), 10) || null,
+      occupants,
+      monthly_budget,
+      employment_status:
+        text(form.get("employment_status"), 80) || null,
+      employer: text(form.get("employer"), 180) || null,
+      monthly_income,
+      previous_address:
+        text(form.get("previous_address"), 500) || null,
+      landlord_reference:
+        text(form.get("landlord_reference"), 250) || null,
+      privacy_consent: true,
+      declaration: true,
+    };
+
+    const { data: application, error: insertError } =
+      await supabase
+        .from("rental_applications")
+        .insert(insertPayload)
+        .select("id,reference_number")
+        .single();
+
+    if (insertError) throw insertError;
+
+    const uploaded = [];
+
+    for (const file of files) {
+      const safeName = file.name
+        .replace(/[^a-zA-Z0-9._-]/g, "_")
+        .slice(-100);
+
+      const path =
+        `${application.id}/${crypto.randomUUID()}-${safeName}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from("rental-documents")
+        .upload(path, file, {
+          contentType: file.type,
+          upsert: false,
+        });
+
+      if (uploadError) throw uploadError;
+
+      uploaded.push({
+        application_id: application.id,
+        file_name: safeName,
+        mime_type: file.type,
+        file_size: file.size,
+        storage_path: path,
+      });
+    }
+
+    if (uploaded.length) {
+      const { error: docsError } = await supabase
+        .from("application_documents")
+        .insert(uploaded);
+
+      if (docsError) throw docsError;
+    }
+
+    const resendKey = Deno.env.get("RESEND_API_KEY");
+    const recipient = Deno.env.get("NOTIFICATION_EMAIL");
+    const from = Deno.env.get("RESEND_FROM");
+
+    if (resendKey && recipient && from) {
+      const response = await fetch(
+        "https://api.resend.com/emails",
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${resendKey}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            from,
+            to: [recipient],
+            subject: `New rental application ${reference_number}`,
+            text:
+              `A rental application has been submitted.\n` +
+              `Reference: ${reference_number}\n` +
+              `Property: ${property_name}\n` +
+              `Applicant: ${full_name}\n` +
+              `Please sign in to the private administrator dashboard to review it.`,
+          }),
+        },
+      );
+
+      if (!response.ok) {
+        console.error("Email provider returned", response.status);
+      }
+    }
+
+    return json({
+      success: true,
+      reference_number: application.reference_number,
+    });
+  } catch (error) {
+    console.error("Application submission failed", error);
+
+    return json({
+      error: "The application could not be submitted. Please try again later.",
+    }, 500);
+  }
+});
