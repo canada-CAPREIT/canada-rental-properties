@@ -5,7 +5,7 @@
  * NEVER place a service-role key, database password, Resend key or other secret here.
  */
 window.CAPREIT_CONFIG = {
-  supabaseUrl: "",
-  supabaseAnonKey: "",
+  supabaseUrl: "https://uvszzmdcsgcgqkarotjo.supabase.co/rest/v1/",
+  supabaseAnonKey: "sb_publishable_MKr9iwICWBnoZ_akC_aZYg_1cz_9jcP",
   backendConfigured: false
 };
