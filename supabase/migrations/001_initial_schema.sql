@@ -118,4 +118,21 @@ for select to authenticated
 using (bucket_id = 'rental-documents' and public.is_admin());
 
 -- There are intentionally no anon insert/select/update policies.
+create or replace function public.set_updated_at()
+returns trigger
+language plpgsql
+as $$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$$;
+
+drop trigger if exists set_rental_applications_updated_at
+on public.rental_applications;
+
+create trigger set_rental_applications_updated_at
+before update on public.rental_applications
+for each row
+execute function public.set_updated_at();
 
